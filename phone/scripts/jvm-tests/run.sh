@@ -25,5 +25,7 @@ for x in xs:
   m = re.search(r'tests="(\d+)" skipped="\d+" failures="(\d+)" errors="(\d+)"', open(x).read(800))
   t += int(m[1]); f += int(m[2]); e += int(m[3])
 print(f"jvm-tests : {len(xs)} classes, {t} tests, {f} echec(s), {e} erreur(s)")
+# aucun rapport ou aucun test (tache NO-SOURCE, filtre trop large, dossier deplace) : rien n'a ete verifie, ce n'est pas un vert
+if not xs or t == 0: print("jvm-tests : aucun test execute, echec"); sys.exit(1)
 sys.exit(1 if f or e else 0)
 P
