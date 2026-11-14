@@ -65,12 +65,17 @@ class ClipGuardIbanTest {
       assertTrue(code, Regex("[A-Z]{2}").matches(code))
       assertTrue(code, len in 15..33)
     }
-    assertTrue(ClipGuard.ibanLengths.size >= 85)
+    assertTrue(ClipGuard.ibanLengths.size >= 105)
   }
 
   // la cle mod 97 est EXIGEE (decision de la tache d1f17a84d0) : « be12 3456 789a bcde » a un pays et une longueur valides
   // (BE, 16) et ne reste un non-paiement que par sa cle
   @Test fun pays_et_longueur_valides_mais_cle_fausse_ne_comptent_pas() {
     assertFalse(ClipGuard.payment("be12 3456 789a bcde"))
+  }
+
+  @Test fun iban_marocain_valide_demande_l_accord() {
+    assertTrue(ClipGuard.ibanChecksum("MA29011519000001205000934221"))
+    assertTrue(ClipGuard.payment("MA29 0115 1900 0001 2050 0093 4221"))
   }
 }

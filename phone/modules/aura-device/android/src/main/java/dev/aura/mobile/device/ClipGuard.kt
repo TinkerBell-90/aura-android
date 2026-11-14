@@ -31,7 +31,11 @@ object ClipGuard {
     "TR" to 26, "UA" to 29, "VA" to 22, "VG" to 24, "XK" to 20,
     // pays rares du registre, ajoutes a la relecture du 14/11
     "BI" to 16, "DJ" to 27, "FK" to 18, "HN" to 28, "LY" to 25, "MN" to 20, "NI" to 28, "OM" to 23, "RU" to 33, "SD" to 18,
-    "SO" to 23, "YE" to 30)
+    "SO" to 23, "YE" to 30,
+    // pays « IBAN-like » hors registre officiel mais courants pour un utilisateur francais (Maghreb, Afrique francophone)
+    "DZ" to 26, "MA" to 28, "SN" to 28, "CI" to 28, "CM" to 27, "BF" to 28, "BJ" to 28, "ML" to 28, "MG" to 27,
+    "MZ" to 25, "GA" to 27, "IR" to 26, "CV" to 25, "TG" to 28, "NE" to 28, "TD" to 27, "CF" to 27, "CG" to 27,
+    "GQ" to 27, "GW" to 25, "KM" to 27, "AO" to 25)
 
   /** Cle mod 97 (ISO 7064) : les 4 premiers caracteres en fin, lettres A=10..Z=35, reste 1. */
   internal fun ibanChecksum(iban: String): Boolean {

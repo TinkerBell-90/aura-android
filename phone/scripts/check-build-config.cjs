@@ -31,6 +31,7 @@ assert.equal(checkUrls("wss://example.invalid/ws", "https://example.invalid/app/
 assert.equal(checkUrls("wss://example.invalid/ws", P, PROD).length, 1, "bridge de substitution seul")
 assert.equal(checkUrls(B, "https://x.example.invalid:8443/app/", PROD).length, 1, "sous-domaine .invalid refuse")
 assert.equal(checkUrls("wss://user@example.invalid/ws", P, PROD).length, 1, "avec identifiant")
+assert.equal(checkUrls("wss://a@b@example.invalid/ws", P, PROD).length, 1, "deux @")
 assert.equal(checkUrls("wss://example.invalid./ws", P, PROD).length, 1, "FQDN avec point final")
 assert.deepEqual(checkUrls(B, P, PROD), [], "vrai serveur accepte en release")
 assert.deepEqual(checkUrls("wss://invalidation.example/ws", "https://notinvalid.example/", PROD), [], "invalid* n'est pas .invalid")
