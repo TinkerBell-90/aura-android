@@ -31,13 +31,15 @@ class NotifGuardTest {
     val file = java.io.File("src/main/java/dev/aura/mobile/device/AuraNotificationListener.kt")
     assertTrue("source introuvable depuis ${file.absoluteFile.parent} (les tests tournent dans le dossier du module)", file.exists())
     val src = file.readText()
-    val active = src.substringAfter("fun active(): List<Info>").substringBefore("fun find(")
-    val find = src.substringAfter("fun find(key: String)").substringBefore("fun reply(")
+    val active = src.substringAfter("fun active(): List<Info>", "").substringBefore("fun find(")
+    val find = src.substringAfter("fun find(key: String)", "").substringBefore("fun reply(")
+    // substringAfter rendait la source ENTIERE quand la signature changeait : le test restait vert sans rien verifier
+    assertTrue("signature de active() ou find() changee : la garde n'est plus verifiee", active.isNotBlank() && find.isNotBlank())
     assertTrue("notif_list : active() filtre UiGuard.blocked", active.contains("UiGuard.blocked(it.packageName)"))
     assertTrue("notif_reply/open/dismiss : find() appelle UiGuard.checkNotif", find.contains("UiGuard.checkNotif(sbn.packageName)"))
     // Contre-expertise du 30/10 : un appel mis en commentaire laissait le texte dans la source et le test vert.
     val code = src.lines().filterNot { it.trimStart().startsWith("//") }.joinToString("\n")
-    assertTrue("appel de checkNotif commenté dans find()", code.substringAfter("fun find(key: String)").substringBefore("fun reply(")
+    assertTrue("appel de checkNotif commenté dans find()", code.substringAfter("fun find(key: String)", "").substringBefore("fun reply(")
       .contains("UiGuard.checkNotif(sbn.packageName)"))
     // Seules active() et find() lisent les notifications des autres apps : une 3e lecture contournerait la liste noire
     assertEquals("lectures de activeNotifications hors active()/find()", 2, Regex("\\.activeNotifications\\b").findAll(code).count())

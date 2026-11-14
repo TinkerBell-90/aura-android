@@ -27,7 +27,6 @@ class BridgeClient {
     /** Trame ping du protocole WebSocket ; sans pong a l'intervalle suivant, OkHttp ferme la socket. */
     private const val PING_S = 25L
     private const val PREF_OUTBOX = "bridge_outbox"
-    private const val OUTBOX_MAX = 20
   }
 
   private val client = OkHttpClient.Builder()
@@ -211,26 +210,20 @@ class BridgeClient {
   fun sendOrQueue(obj: JSONObject) {
     if (send(obj)) return
     synchronized(outboxLock) {
-      val q = outbox()
-      q.put(obj)
-      while (q.length() > OUTBOX_MAX) q.remove(0)
+      val q = OutboxLogic.append(outbox(), obj)
       Aura.prefs.edit().putString(PREF_OUTBOX, q.toString()).apply()
     }
   }
 
   private val outboxLock = Any()
 
-  private fun outbox(): JSONArray = try {
-    JSONArray(Aura.prefs.getString(PREF_OUTBOX, "[]"))
-  } catch (e: Exception) {
-    JSONArray()
-  }
+  private fun outbox(): JSONArray = OutboxLogic.parse(Aura.prefs.getString(PREF_OUTBOX, "[]"))
 
   private fun flushOutbox() {
     synchronized(outboxLock) {
       val q = outbox()
       if (q.length() == 0) return
-      val items = (0 until q.length()).mapNotNull { q.optJSONObject(it) }
+      val items = OutboxLogic.items(q)
       // la pause du bridge est appliquee AVANT (handle) : en pause totale, les phone_event de la file sont purges, pas rejoues
       val (kept, purged) = PauseLogic.splitOutbox(items, Pause.mode())
       for (e in purged) {
