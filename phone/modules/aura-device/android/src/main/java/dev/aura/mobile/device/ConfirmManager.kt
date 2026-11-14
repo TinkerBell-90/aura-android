@@ -45,8 +45,7 @@ class ConfirmManager {
     val p = (if (notifId == null) pending.take(id) else pending.takeIf(id) { it.notifId == notifId }) ?: return false
     // la montre repond ok:false quand SA minuterie expire (PROTOCOL.md §6) : pres de l'echeance, c'est un
     // delai depasse, pas un refus de l'utilisateur (Aura ne doit pas lire « il a dit non »)
-    p.outcome = if (source == "watch" && outcome == "refused" && System.currentTimeMillis() >= p.deadline - 1500) "timeout"
-    else outcome
+    p.outcome = ConfirmRules.finalOutcome(source, outcome, System.currentTimeMillis(), p.deadline)
     p.latch.countDown()
     Notifs.cancel(Aura.app, p.notifId)
     if (source != "watch") Aura.watch.sendToWatches("/aura/confirm_cancel", JSONObject().put("action_id", id))
