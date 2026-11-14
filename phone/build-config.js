@@ -17,6 +17,12 @@ function insecureDevAllowed(env) {
   return env.AURA_ALLOW_INSECURE_DEV === "1" && env.NODE_ENV !== "production"
 }
 
+// Hote de substitution (app.config.ts : example.invalid, RFC 6761) : un APK de production qui le garde n'a pas de vrai serveur.
+function placeholderHost(url) {
+  const m = /^[a-z]+:\/\/(?:[^/?#@]*@)?([^/?#:]+)/i.exec(url)
+  return m ? /(?:^|\.)invalid$/i.test(m[1]) : false
+}
+
 /** Messages d'erreur (liste vide = URL acceptees). N'inclut jamais la valeur de l'URL (peut designer un hote prive). */
 function checkUrls(bridgeUrl, pwaUrl, env) {
   const dev = insecureDevAllowed(env)
@@ -26,6 +32,11 @@ function checkUrls(bridgeUrl, pwaUrl, env) {
   }
   if (!(dev ? HTTP : HTTPS).test(pwaUrl)) {
     errors.push("AURA_PWA_URL doit commencer par https:// (http:// seulement avec AURA_ALLOW_INSECURE_DEV=1, hors NODE_ENV=production)")
+  }
+  // en production, l'hote de substitution est refuse (hors production il sert aux essais de configuration)
+  if (env.NODE_ENV === "production") {
+    if (placeholderHost(bridgeUrl)) errors.push("AURA_BRIDGE_URL porte encore l'hote de substitution (.invalid) : renseigne le vrai serveur pour un build de production")
+    if (placeholderHost(pwaUrl)) errors.push("AURA_PWA_URL porte encore l'hote de substitution (.invalid) : renseigne le vrai serveur pour un build de production")
   }
   return errors
 }

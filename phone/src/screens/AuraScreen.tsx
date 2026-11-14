@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { WebView, type WebViewMessageEvent } from "react-native-webview"
 import type { ShouldStartLoadRequest } from "react-native-webview/lib/WebViewTypes"
 import { DEVICE_TOKEN, POSTE, PWA_ORIGIN, PWA_URL } from "../config"
-import { externalUrl, isPwaUrlOf, splitUrl } from "../linkGuards"
+import { externalUrl, isPwaUrlOf, navigationDecision, splitUrl } from "../linkGuards"
 import { AuraDevice } from "../native"
 import { asThemePref, makeStyles, useThemePref } from "../theme"
 import { Message } from "../ui"
@@ -16,14 +16,6 @@ const PAIRED_KEY = "pwa_paired"
 // URL servie par la PWA : origine EGALE, pas un prefixe (garde et raison dans linkGuards.ts, testee par check-link-guards.mjs).
 export function isPwaUrl(url: string): boolean {
   return isPwaUrlOf(url, PWA_ORIGIN)
-}
-
-// Liens que la WebView peut confier a une autre appli : http(s), mailto et tel SEULEMENT (revue securite du 17/10). Avant,
-// tout schema non-PWA partait dans Linking.openURL : intent:, sms:, market:, file:, obsidian:// ou deep link d'une appli tierce
-// ouverts par une page de la PWA (ou d'une origine tierce chargee par erreur). Sans espace ni controle : une URL « http » qui en
-// contient n'est pas une URL.
-export function isExternalLink(url: string): boolean {
-  return /^(?:https?:\/\/[^/?#\s]+|mailto:|tel:)[^\s\u0000-\u001f]*$/i.test(url)
 }
 
 // Erreur HTTP de la PAGE de la PWA (pas d'une ressource : une image 404 ne doit pas masquer l'app) -> message utile.
@@ -263,11 +255,11 @@ export default function AuraScreen({ onOpenDevice, onOpenTalk, onBadges, openHas
 
   const onShouldStart = useCallback((req: ShouldStartLoadRequest) => {
     const u = req.url
-    if (isPwaUrl(u) || u.startsWith("about:") || u.startsWith("data:") || u.startsWith("blob:")) return true
     // liens http(s) hors domaine, mailto:, tel: : appli du systeme ; tout autre schema (intent:, sms:, market:, file:,
-    // obsidian:...) est ignore, sans rien ouvrir
-    if (isExternalLink(u)) Linking.openURL(externalUrl(u)).catch(() => {})  // sans le jeton d'appairage herite (F2)
-    return false
+    // obsidian:...) est ignore, sans rien ouvrir (decision et tests : linkGuards.navigationDecision)
+    const d = navigationDecision(u, PWA_ORIGIN)
+    if (d === "external") Linking.openURL(externalUrl(u)).catch(() => {})  // sans le jeton d'appairage herite (F2)
+    return d === "load"
   }, [])
 
   return (

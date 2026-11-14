@@ -7,7 +7,7 @@ import { createRequire } from "node:module"
 const ts = createRequire(import.meta.url)("typescript")
 const src = readFileSync(new URL("../src/linkGuards.ts", import.meta.url), "utf8")
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText
-const { autoStartNonce, externalUrl, hashOf, isPwaUrlOf, splitUrl } = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"))
+const { autoStartNonce, externalUrl, hashOf, isExternalLink, isPwaUrlOf, navigationDecision, splitUrl } = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"))
 
 const O = "https://aura.example.org"
 // isPwaUrl : origine EGALE
@@ -54,7 +54,17 @@ assert.equal(externalUrl("https://sso.example.com/login#pair=SECRET&name=phone")
 assert.equal(externalUrl("https://other.example/app/?x=1#name=p&pair=SECRET"), "https://other.example/app/?x=1")
 assert.equal(externalUrl("https://outlook.office.com/mail/#/inbox"), "https://outlook.office.com/mail/#/inbox")
 assert.equal(externalUrl("mailto:someone@example.com"), "mailto:someone@example.com")
+// garde de la WebView (point 7 de la revue du 08/11) : la DECISION est testee, plus seulement un grep de source
+for (const u of [O, O + "/app/?x=1", "about:blank", "data:text/html,x", "blob:https://aura.example.org/1"]) assert.equal(navigationDecision(u, O), "load", "charge : " + u)
+for (const u of ["https://other.example/x", "mailto:a@b.example", "tel:+33612345678", "http://aura.example.org/"]) assert.equal(navigationDecision(u, O), "external", "externe : " + u)
+for (const u of [
+  "intent://scan/#Intent;scheme=zxing;end", "sms:0612345678", "market://details?id=x", "file:///etc/passwd", "obsidian://open", "aura://talk",
+  "javascript:alert(1)", "https://aura.example.org.evil.tld/\u0001", "https://evil.example/a b", "", "https://aura.example.org@evil.tld\n",
+]) assert.equal(navigationDecision(u, O), "block", "bloque : " + JSON.stringify(u))
+assert.equal(isExternalLink("https://h.example/p?q=1"), true)
+assert.equal(isExternalLink("https://h.example/\u0000"), false)
 const screen = readFileSync(new URL("../src/screens/AuraScreen.tsx", import.meta.url), "utf8")
 assert.match(screen, /Linking\.openURL\(externalUrl\(u\)\)/, "AuraScreen ouvre les liens externes par externalUrl")
 assert.doesNotMatch(screen, /Linking\.openURL\(u\)/)
+assert.match(screen, /navigationDecision\(u, PWA_ORIGIN\)/, "AuraScreen decide par navigationDecision")
 console.log("link-guards : OK")

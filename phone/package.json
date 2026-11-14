@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test:config": "node scripts/check-build-config.cjs",
     "test:guards": "node scripts/check-link-guards.mjs",
+    "test:theme": "node scripts/sync-theme.test.mjs",
+    "test:jvm": "bash scripts/jvm-tests/run.sh",
     "build": "bash scripts/build.sh",
     "android": "expo run:android",
     "ios": "expo run:ios"

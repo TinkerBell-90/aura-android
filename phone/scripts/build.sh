@@ -31,6 +31,9 @@ echo "build: $AURA_BUILD_ID"
 npx tsc --noEmit
 npm run --silent test:config
 npm run --silent test:guards
+npm run --silent test:theme
+# logique pure du module natif sur la JVM (Gradle hors ligne de la montre) ; SKIP_JVM_TESTS=1 pour la passer
+[ "${SKIP_JVM_TESTS:-0}" = "1" ] || npm run --silent test:jvm
 
 if [ "${SKIP_PREBUILD:-0}" != "1" ] || [ ! -d android ]; then
   CI=1 npx expo prebuild -p android --clean --no-install

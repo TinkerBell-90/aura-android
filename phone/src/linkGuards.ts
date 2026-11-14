@@ -46,3 +46,19 @@ export function hashOf(url: string | null, sealed?: (url: string) => boolean): s
 export function externalUrl(url: string): string {
   return /#.*\bpair=/i.test(url) ? url.replace(/#.*$/, "") : url
 }
+
+// Liens que la WebView peut confier a une autre appli : http(s), mailto et tel SEULEMENT (revue securite du 17/10). Avant,
+// tout schema non-PWA partait dans Linking.openURL : intent:, sms:, market:, file:, obsidian:// ou deep link d'une appli tierce
+// ouverts par une page de la PWA (ou d'une origine tierce chargee par erreur). Sans espace ni controle : une URL « http » qui en
+// contient n'est pas une URL.
+export function isExternalLink(url: string): boolean {
+  return /^(?:https?:\/\/[^/?#\s]+|mailto:|tel:)[^\s\u0000-\u001f]*$/i.test(url)
+}
+
+// Decision de la WebView pour une navigation (onShouldStartLoadWithRequest d'AuraScreen) : "load" = la WebView charge
+// (PWA de la meme origine, about:, data:, blob:), "external" = ouvrir `externalUrl(url)` dans l'appli du systeme,
+// "block" = ignorer sans rien ouvrir (intent:, sms:, market:, file:...). Pure : testee par check-link-guards.mjs.
+export function navigationDecision(url: string, pwaOrigin: string): "load" | "external" | "block" {
+  if (isPwaUrlOf(url, pwaOrigin) || url.startsWith("about:") || url.startsWith("data:") || url.startsWith("blob:")) return "load"
+  return isExternalLink(url) ? "external" : "block"
+}

@@ -25,4 +25,14 @@ assert.equal(checkUrls(B, "ftp://h.example/", { AURA_ALLOW_INSECURE_DEV: "1" }).
 assert.throws(() => assertUrls(B, "http://secret.example/", {}), (e) => !String(e.message).includes("secret.example"), "l'erreur ne cite pas l'URL de la PWA")
 assert.throws(() => assertUrls("ws://secret.example", P, {}), (e) => !String(e.message).includes("secret.example"), "l'erreur ne cite pas l'URL")
 assert.doesNotThrow(() => assertUrls(B, P, {}))
+// point 6 de la revue du 08/11 : l'hote de substitution example.invalid n'est pas accepte en production
+const PROD = { NODE_ENV: "production" }
+assert.equal(checkUrls("wss://example.invalid/ws", "https://example.invalid/app/", PROD).length, 2, "example.invalid refuse en release")
+assert.equal(checkUrls("wss://example.invalid/ws", P, PROD).length, 1, "bridge de substitution seul")
+assert.equal(checkUrls(B, "https://x.example.invalid:8443/app/", PROD).length, 1, "sous-domaine .invalid refuse")
+assert.equal(checkUrls("wss://user@example.invalid/ws", P, PROD).length, 1, "avec identifiant")
+assert.deepEqual(checkUrls(B, P, PROD), [], "vrai serveur accepte en release")
+assert.deepEqual(checkUrls("wss://invalidation.example/ws", "https://notinvalid.example/", PROD), [], "invalid* n'est pas .invalid")
+assert.deepEqual(checkUrls("wss://example.invalid/ws", "https://example.invalid/app/", {}), [], "hors production la substitution reste permise")
+assert.throws(() => assertUrls("wss://example.invalid/ws", P, PROD), (e) => !String(e.message).includes("example.invalid/ws"), "l'erreur ne cite pas l'URL")
 console.log("build-config : OK")
