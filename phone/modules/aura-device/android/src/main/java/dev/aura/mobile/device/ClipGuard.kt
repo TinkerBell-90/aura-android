@@ -13,9 +13,12 @@ object ClipGuard {
   // Candidat IBAN : minuscules ou majuscules, espaces facultatifs, colle ou non au debut du texte. Un candidat ne compte
   // que s'il porte un code pays IBAN connu, la longueur de ce pays et une cle mod 97 valide (ISO 13616) : sans cela,
   // un hachage ou un identifiant deviendrait un faux « paiement ».
-  private val IBAN_CAND = Regex("(?<![A-Za-z0-9])[A-Za-z]{2}\\d{2}(?: ?[A-Za-z0-9]){11,30}")
+  // Analyse a CHAQUE position sans consommer (anticipation) : un faux candidat (« FA24 0012 virement… ») ne doit pas avaler
+  // le vrai IBAN qui le suit.
+  private val IBAN_CAND = Regex("(?<![A-Za-z0-9])(?=([A-Za-z]{2}\\d{2}(?: ?[A-Za-z0-9]){11,30}))")
 
   /** Longueur d'un IBAN par pays (registre ISO 13616). */
+  internal val ibanLengths: Map<String, Int> get() = IBAN_LEN
   private val IBAN_LEN: Map<String, Int> = mapOf(
     "AD" to 24, "AE" to 23, "AL" to 28, "AT" to 20, "AZ" to 28, "BA" to 20, "BE" to 16, "BG" to 22, "BH" to 22,
     "BR" to 29, "BY" to 28, "CH" to 21, "CR" to 22, "CY" to 28, "CZ" to 24, "DE" to 22, "DK" to 18, "DO" to 28,
@@ -25,7 +28,10 @@ object ClipGuard {
     "LV" to 21, "MC" to 27, "MD" to 24, "ME" to 22, "MK" to 19, "MR" to 27, "MT" to 31, "MU" to 30, "NL" to 18,
     "NO" to 15, "PK" to 24, "PL" to 28, "PS" to 29, "PT" to 25, "QA" to 29, "RO" to 24, "RS" to 22, "SA" to 24,
     "SC" to 31, "SE" to 24, "SI" to 19, "SK" to 24, "SM" to 27, "ST" to 25, "SV" to 28, "TL" to 23, "TN" to 24,
-    "TR" to 26, "UA" to 29, "VA" to 22, "VG" to 24, "XK" to 20)
+    "TR" to 26, "UA" to 29, "VA" to 22, "VG" to 24, "XK" to 20,
+    // pays rares du registre, ajoutes a la relecture du 14/11
+    "BI" to 16, "DJ" to 27, "FK" to 18, "HN" to 28, "LY" to 25, "MN" to 20, "NI" to 28, "OM" to 23, "RU" to 33, "SD" to 18,
+    "SO" to 23, "YE" to 30)
 
   /** Cle mod 97 (ISO 7064) : les 4 premiers caracteres en fin, lettres A=10..Z=35, reste 1. */
   internal fun ibanChecksum(iban: String): Boolean {
@@ -40,11 +46,12 @@ object ClipGuard {
 
   /** Les IBAN valides du texte, tels qu'ecrits (espaces compris), en s'arretant a la longueur du pays. */
   private fun ibans(t: String): List<String> = IBAN_CAND.findAll(t).mapNotNull { m ->
-    val len = IBAN_LEN[m.value.substring(0, 2).uppercase()] ?: return@mapNotNull null
+    val cand = m.groupValues[1]
+    val len = IBAN_LEN[cand.substring(0, 2).uppercase()] ?: return@mapNotNull null
     var n = 0; var end = 0
-    for ((i, ch) in m.value.withIndex()) { if (ch != ' ') n++; if (n == len) { end = i + 1; break } }
+    for ((i, ch) in cand.withIndex()) { if (ch != ' ') n++; if (n == len) { end = i + 1; break } }
     if (n < len) return@mapNotNull null
-    val raw = m.value.substring(0, end)
+    val raw = cand.substring(0, end)
     if (ibanChecksum(raw.replace(" ", "").uppercase())) raw else null
   }.toList()
   // Ethereum (0x + 40 hex), Bitcoin bech32 (bc1…) et base58 (1… / 3…)

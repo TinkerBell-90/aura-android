@@ -52,4 +52,25 @@ class ClipGuardIbanTest {
     assertFalse(ClipGuard.ibanChecksum("DE89"))
     assertFalse(ClipGuard.ibanChecksum("de89370400440532013000"))
   }
+
+  @Test fun un_faux_candidat_n_avale_pas_le_vrai_iban_qui_le_suit() {
+    val t = "Facture FA24 0012 virement " + fr
+    assertTrue(ClipGuard.payment(t))
+    assertEquals(listOf(fr), ClipGuard.paymentParts(t))
+    assertTrue(ClipGuard.payment("ID12 abcd efgh ijkl mnop " + fr.lowercase()))
+  }
+
+  @Test fun table_des_longueurs_bornee() {
+    for ((code, len) in ClipGuard.ibanLengths) {
+      assertTrue(code, Regex("[A-Z]{2}").matches(code))
+      assertTrue(code, len in 15..33)
+    }
+    assertTrue(ClipGuard.ibanLengths.size >= 85)
+  }
+
+  // la cle mod 97 est EXIGEE (decision de la tache d1f17a84d0) : « be12 3456 789a bcde » a un pays et une longueur valides
+  // (BE, 16) et ne reste un non-paiement que par sa cle
+  @Test fun pays_et_longueur_valides_mais_cle_fausse_ne_comptent_pas() {
+    assertFalse(ClipGuard.payment("be12 3456 789a bcde"))
+  }
 }

@@ -20,7 +20,7 @@ function insecureDevAllowed(env) {
 // Hote de substitution (app.config.ts : example.invalid, RFC 6761) : un APK de production qui le garde n'a pas de vrai serveur.
 function placeholderHost(url) {
   const m = /^[a-z]+:\/\/(?:[^/?#@]*@)?([^/?#:]+)/i.exec(url)
-  return m ? /(?:^|\.)invalid$/i.test(m[1]) : false
+  return m ? /(?:^|\.)invalid\.?$/i.test(m[1]) : false
 }
 
 /** Messages d'erreur (liste vide = URL acceptees). N'inclut jamais la valeur de l'URL (peut designer un hote prive). */
