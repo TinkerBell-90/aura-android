@@ -43,4 +43,16 @@ class ConfirmQueueTest {
     assertEquals(ConfirmQueue.MAX, many.size)
     assertEquals(0, ConfirmQueue.prune(many, now + 100_000).size)
   }
+
+  @Test fun liste_pleine_garde_la_demande_neuve_meme_a_l_echeance_la_plus_courte() {
+    var list = emptyList<PendingConfirm>()
+    for (i in 1..ConfirmQueue.MAX) list = ConfirmQueue.add(list, p("x$i", now + 10_000 + i * 1_000L), now)
+    list = ConfirmQueue.add(list, p("neuve", now + 1_000), now)
+    assertEquals(ConfirmQueue.MAX, list.size)
+    assertEquals("neuve", list.first().request.actionId)
+    assertEquals("neuve", ConfirmQueue.oldestLive(list, now)?.request?.actionId)
+    // c'est la plus proche de l'echeance parmi les anciennes qui tombe, pas la neuve
+    assertNull(ConfirmQueue.find(list, "x1"))
+    assertEquals("x2", ConfirmQueue.find(list, "x2")?.request?.actionId)
+  }
 }

@@ -34,4 +34,22 @@ class HudWatchTest {
     assertEquals("Aucun rendez-vous", HudWatch.model(calme, now).rdv)
     assertEquals("HUD", HudWatch.model(calme, now).title)
   }
+
+  @Test fun hudPerimeNeGardePasRendezVousNiCompteur() {
+    val vieux = AuraStatus(hud = HudBrief(n = 2, todo = 4, rdv = "14:00 · Client exemple", rdvTs = 1, at = now - 25 * 60))
+    val m = HudWatch.model(vieux, now)
+    assertEquals("PC injoignable", m.headline)
+    assertEquals("Rendez-vous inconnu", m.rdv)
+    assertEquals("À traiter : inconnu", m.todo)
+    assertEquals("HUD", m.title)
+    assertEquals(HudWatch.Level.UNKNOWN, m.level)
+    assertEquals("PC injoignable. Rendez-vous inconnu. À traiter : inconnu", m.description)
+  }
+
+  @Test fun gravesAvecCompteurNulNeDitPasRienASignaler() {
+    val m = HudWatch.model(AuraStatus(hud = HudBrief(n = 0, graves = 2, at = now)), now)
+    assertEquals("2 alertes · 2 graves", m.headline)
+    assertEquals(HudWatch.Level.GRAVE, m.level)
+    assertEquals("⚠2", m.shortText)
+  }
 }

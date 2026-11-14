@@ -41,21 +41,24 @@ object HudWatch {
       "HUD d'Aura indisponible")
     val old = h.at <= 0 || nowS - h.at > STALE_S
     val lv = level(h)
+    // un compteur n incoherent (n = 0 avec des graves) ne doit jamais masquer une alerte grave
+    val n = maxOf(h.n, h.graves)
     val headline = when {
       old -> "PC injoignable"
-      h.n == 0 -> "Rien à signaler"
-      h.graves > 0 -> "${h.n} alerte${if (h.n > 1) "s" else ""} · ${h.graves} grave${if (h.graves > 1) "s" else ""}"
-      else -> "${h.n} alerte${if (h.n > 1) "s" else ""}"
+      n == 0 -> "Rien à signaler"
+      h.graves > 0 -> "$n alerte${if (n > 1) "s" else ""} · ${h.graves} grave${if (h.graves > 1) "s" else ""}"
+      else -> "$n alerte${if (n > 1) "s" else ""}"
     }
-    val todo = if (h.todo > 0) "${h.todo} à traiter" else "Rien en attente"
-    val rdv = h.rdv.ifEmpty { "Aucun rendez-vous" }
+    // HUD périmé : le rendez-vous et le compteur à traiter sont aussi périmés, on ne les affiche pas comme vrais
+    val todo = if (old) "À traiter : inconnu" else if (h.todo > 0) "${h.todo} à traiter" else "Rien en attente"
+    val rdv = if (old) "Rendez-vous inconnu" else h.rdv.ifEmpty { "Aucun rendez-vous" }
     // complication courte : nombre d'alertes (« ⚠2 » si grave), titre = heure du prochain rendez-vous
     val short = when {
       old -> "?"
-      h.graves > 0 -> "⚠${h.n}"
-      else -> "${h.n}"
+      h.graves > 0 -> "⚠$n"
+      else -> "$n"
     }
-    val hour = Regex("\\b\\d{2}:\\d{2}\\b").find(h.rdv)?.value ?: "HUD"
+    val hour = if (old) "HUD" else Regex("\\b\\d{2}:\\d{2}\\b").find(h.rdv)?.value ?: "HUD"
     return Model(headline, if (old) Level.UNKNOWN else lv, rdv, todo, short, hour, "$headline. $rdv. $todo")
   }
 }

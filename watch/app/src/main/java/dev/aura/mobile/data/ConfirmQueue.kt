@@ -10,10 +10,13 @@ object ConfirmQueue {
   const val MAX = 10
 
   /** Ajoute (ou remplace, même `action_id`) une demande ; retire au passage les demandes échues. */
-  fun add(list: List<PendingConfirm>, pending: PendingConfirm, nowMs: Long): List<PendingConfirm> =
-    (prune(list, nowMs).filterNot { it.request.actionId == pending.request.actionId } + pending)
-      .sortedBy { it.deadlineMs }
-      .takeLast(MAX)
+  fun add(list: List<PendingConfirm>, pending: PendingConfirm, nowMs: Long): List<PendingConfirm> {
+    // la demande neuve est toujours gardee (le telephone la presente de toute facon) : on borne les AUTRES en laissant
+    // tomber celles qui expirent le plus tot, meme si l'echeance de la neuve est la plus courte de la liste
+    val others = prune(list, nowMs).filterNot { it.request.actionId == pending.request.actionId }
+      .sortedBy { it.deadlineMs }.takeLast(MAX - 1)
+    return (others + pending).sortedBy { it.deadlineMs }
+  }
 
   fun remove(list: List<PendingConfirm>, actionId: String): List<PendingConfirm> =
     list.filterNot { it.request.actionId == actionId }
