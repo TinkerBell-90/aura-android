@@ -209,7 +209,6 @@ object NotifRemoval {
     18 to "snoozed",
     19 to "timeout",
   )
-  val NAMES: Set<String> = REASONS.values.toSet()
   private val CATEGORY = Regex("^[a-z_]{1,24}$")
   private val CHANNEL = Regex("^[A-Za-z0-9_.:-]{1,40}$")
   private val DIGITS = Regex("[0-9]{6,}")

@@ -216,12 +216,6 @@ object PauseLogic {
   fun hhmm(epochS: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     DateTimeFormatter.ofPattern("HH:mm").format(Instant.ofEpochSecond(epochS).atZone(zone))
 
-  fun modeLabel(mode: String): String = when (mode) {
-    PauseMode.ALL -> "tout"
-    PauseMode.APPS -> "apps"
-    else -> "normal"
-  }
-
   /** Phrase d'etat (carte, notification, montre) : « En pause (apps) jusqu'à 15:42 ». */
   fun describe(st: PauseState, nowS: Long, zone: ZoneId = ZoneId.systemDefault()): String {
     val eff = st.effectiveMode(nowS)
