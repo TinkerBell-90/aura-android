@@ -48,6 +48,15 @@ class ConfirmSummaryTest {
     assertFalse(sneaky.any { it == '\n' || it == '‮' })
   }
 
+  @Test fun separateurs_de_ligne_et_espaces_invisibles_neutralises_et_aucun_substitut_isole() {
+    // revue du 02/12 : U+2028/2029, U+200B-D et U+FEFF passaient et maquillaient un nom dans la confirmation ; un emoji en limite laissait un substitut seul
+    val s = ConfirmSummary.build("sms_send", req("to" to "maman", "text" to "a\u2028b\u200Bc\u2029d\uFEFFe"), maman)
+    assertTrue(s, "« a b c d e »" in s)
+    assertFalse(s, Regex("[\\u2028\\u2029\\u200B-\\u200D\\uFEFF]").containsMatchIn(s))
+    val emoji = ConfirmSummary.clean("x".repeat(ConfirmSummary.TEXT_MAX - 2) + "\uD83D\uDE00suite", ConfirmSummary.TEXT_MAX)
+    assertFalse(emoji, Character.isHighSurrogate(emoji[emoji.length - 2]))
+  }
+
   @Test fun actions_sortantes_decrites_depuis_leurs_params() {
     assertEquals("Prendre une photo (caméra arrière)", ConfirmSummary.build("camera_snap", req()))
     assertEquals("Prendre une photo (caméra avant)", ConfirmSummary.build("camera_snap", req("facing" to "front")))
@@ -74,7 +83,7 @@ class ConfirmSummaryTest {
     assertEquals("Répondre dans WhatsApp à « Alex » : « ok, j'arrive »", ConfirmSummary.notifReply("WhatsApp", "Alex", "ok, j'arrive"))
     assertEquals("Répondre dans Signal : « oui »", ConfirmSummary.notifReply("Signal", "  ", "oui"))
     val s = ConfirmSummary.notifReply("Whats\u202EApp", "Ma\u0000man\n", "x")
-    assertTrue(s, s.startsWith("Répondre dans WhatsApp à « Ma man » : "))
+    assertTrue(s, s.startsWith("Répondre dans Whats App à « Ma man » : "))
   }
 
   @Test fun notif_reply_la_cible_est_resolue_sur_le_telephone_avant_la_confirmation() {

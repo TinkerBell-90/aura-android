@@ -70,13 +70,18 @@ object CallCardLogic {
   /** Une carte de plus de 3 min n'a plus de sens : l'appel est fini ou decroche. */
   const val MAX_AGE_S = 180L
 
-  // controles, separateurs de ligne et marques bidirectionnelles (qui permettent de maquiller un texte)
+  // controles, separateurs de ligne, espaces de largeur nulle, marques bidirectionnelles et FEFF (ils permettent de maquiller un texte) :
+  // chacun devient un espace visible. Regle PARTAGEE avec ConfirmSummary.clean (revue du 02/12).
   private val CONTROL = Regex("[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u200b-\\u200f\\u202a-\\u202e\\u2066-\\u2069\\ufeff]+")
   private val PHONE = Regex("^\\+?[0-9][0-9 .\\-()]{3,24}$")
 
   fun clean(s: String?, max: Int): String {
     val one = (s ?: "").replace(CONTROL, " ").trim().replace(Regex("\\s+"), " ")
-    return if (one.length <= max) one else one.take(max - 1).trimEnd() + "…"
+    if (one.length <= max) return one
+    var cut = (max - 1).coerceAtLeast(0)
+    // jamais entre les deux moities d'un emoji (paire de substituts), comme clipEventText
+    if (cut > 0 && Character.isHighSurrogate(one[cut - 1]) && Character.isLowSurrogate(one[cut])) cut--
+    return one.take(cut).trimEnd() + "…"
   }
 
   /**

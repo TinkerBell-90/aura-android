@@ -133,6 +133,5 @@ class AuraHudTileService : TileService() {
     const val WARN = AuraPalette.ALERT.toInt()
     const val GOOD = AuraPalette.OK.toInt()
     const val BAD = AuraPalette.DANGER.toInt()
-    const val CHIP_BG = 0xFF2A2150.toInt()
   }
 }

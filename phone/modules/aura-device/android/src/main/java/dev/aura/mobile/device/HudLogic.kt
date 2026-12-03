@@ -71,10 +71,10 @@ object HudLogic {
    */
   val RESPONSIVE: List<Triple<Pair<Float, Float>, Size, Int>> = listOf(
     Triple(100f to 90f, Size.SMALL, 0),
-    Triple(200f to 90f, Size.MEDIUM, 0),
-    Triple(200f to 150f, Size.MEDIUM, 1),
-    Triple(200f to 196f, Size.MEDIUM, 2),
-    Triple(200f to 244f, Size.MEDIUM, 3),
+    Triple(200f to 90f, Size.MEDIUM, todoLines(90)),
+    Triple(200f to 150f, Size.MEDIUM, todoLines(150)),
+    Triple(200f to 196f, Size.MEDIUM, todoLines(196)),
+    Triple(200f to 244f, Size.MEDIUM, todoLines(244)),
     Triple(200f to 300f, Size.LARGE, 0),
   )
 

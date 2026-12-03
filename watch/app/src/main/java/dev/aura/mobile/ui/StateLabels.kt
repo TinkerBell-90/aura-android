@@ -28,8 +28,6 @@ object StateLabels {
     else -> state
   }
 
-  fun isBusy(state: String?) = state in setOf(LocalStates.SENDING, States.SENT, States.TRANSCRIBING, States.THINKING)
-
   fun isError(state: String?) =
     state in setOf(States.ERROR, States.OFFLINE, LocalStates.PHONE_UNREACHABLE, LocalStates.NO_ANSWER, LocalStates.RECORD_FAILED)
 }

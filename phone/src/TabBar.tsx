@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons"
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs"
 import { useEffect, useRef, useState } from "react"
-import { AccessibilityInfo, Animated, Keyboard, Pressable, Text, Vibration, View } from "react-native"
+import { Animated, Keyboard, Pressable, Text, Vibration, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { font, mono, motion } from "./config"
 import { makeStyles, useTheme } from "./theme"
+import { useReduceMotion } from "./useReduceMotion"
 
 type Glyph = keyof typeof Ionicons.glyphMap
 
@@ -41,19 +42,17 @@ const useStyles = makeStyles((t) => ({
 function Badge({ badge, st }: { badge: TabBadge, st: ReturnType<typeof useStyles> }) {
   const scale = useRef(new Animated.Value(1)).current
   const prev = useRef(badge.value)
+  const reduce = useReduceMotion()
   useEffect(() => {
     const n = (v: TabBadge["value"]) => (typeof v === "number" ? v : v === "9+" ? 10 : 1)
     const up = n(badge.value) > n(prev.current)
     prev.current = badge.value
-    if (!up) return
-    AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
-      if (reduce) return
-      Animated.sequence([
-        Animated.timing(scale, { toValue: 1.24, duration: motion.fast, useNativeDriver: true }),
-        Animated.spring(scale, { toValue: 1, ...motion.spring, useNativeDriver: true }),
-      ]).start()
-    }).catch(() => {})
-  }, [badge.value, scale])
+    if (!up || reduce !== false) return  // null = reglage pas encore lu : on n'anime rien
+    Animated.sequence([
+      Animated.timing(scale, { toValue: 1.24, duration: motion.fast, useNativeDriver: true }),
+      Animated.spring(scale, { toValue: 1, ...motion.spring, useNativeDriver: true }),
+    ]).start()
+  }, [badge.value, scale, reduce])
   return (
     <Animated.View style={[st.badge, { transform: [{ scale }] }]}>
       <Text style={st.badgeText} maxFontSizeMultiplier={1.3}>{badge.value}</Text>
@@ -73,6 +72,7 @@ export default function TabBar({ state, badges, onAura }: Props) {
   const [pillY, setPillY] = useState(0)
   const x = useRef(new Animated.Value(0)).current
   const placed = useRef(false)
+  const reduce = useReduceMotion()
 
   useEffect(() => {
     const show = Keyboard.addListener("keyboardDidShow", () => setKb(true))
@@ -86,11 +86,9 @@ export default function TabBar({ state, badges, onAura }: Props) {
     if (activeIndex < 0 || !itemW) return
     const to = activeIndex * itemW + (itemW - 56) / 2
     if (!placed.current) { placed.current = true; x.setValue(to); return }
-    AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
-      if (reduce) x.setValue(to)
-      else Animated.spring(x, { toValue: to, ...motion.spring, useNativeDriver: true }).start()
-    }).catch(() => x.setValue(to))
-  }, [activeIndex, itemW, x])
+    if (reduce !== false) x.setValue(to)  // mouvement reduit, ou reglage pas encore lu
+    else Animated.spring(x, { toValue: to, ...motion.spring, useNativeDriver: true }).start()
+  }, [activeIndex, itemW, x, reduce])
   // Aura : la PWA dessine cette même barre ; deux barres empilées laissaient une zone vide et rendaient les
   // boutons du compositeur inertes (1.3.0). Assistant : plein écran.
   if (kb || current === "Aura" || current === "Assistant") return null

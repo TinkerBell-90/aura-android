@@ -3,7 +3,6 @@ package dev.aura.mobile.device
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -182,8 +181,6 @@ class PauseLogicTest {
     assertEquals("En pause (apps) jusqu'à $hhmm", PauseLogic.describe(PauseState(PauseMode.APPS, until), now, utc))
     assertEquals("En pause totale jusqu'à la reprise", PauseLogic.describe(PauseState(PauseMode.ALL, 0L), now, utc))
     assertEquals("Aura travaille normalement", PauseLogic.describe(PauseState(PauseMode.ALL, now - 1), now, utc))
-    assertNotNull(PauseLogic.DURATIONS_S.firstOrNull { it == 0L })
-    assertEquals(listOf(900L, 3600L, 0L), PauseLogic.DURATIONS_S)
   }
 
   // ─── File hors ligne rejouee au welcome ─────────────────────────────────

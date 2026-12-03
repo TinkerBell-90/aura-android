@@ -163,11 +163,11 @@ export function isPaused(p: PauseState): boolean {
   return p.mode !== "off"
 }
 
-export function relTime(ts: number): string {
+export function relTime(ts: number | undefined): string {
   if (!ts) return "jamais"
-  const s = Math.round((Date.now() - ts) / 1000)
-  if (s < 60) return "à l'instant"
-  if (s < 3600) return `il y a ${Math.round(s / 60)} min`
-  if (s < 86400) return `il y a ${Math.round(s / 3600)} h`
-  return new Date(ts).toLocaleString("fr-FR")
+  const m = Math.round((Date.now() - ts) / 60000)
+  if (m < 1) return "à l'instant"
+  if (m < 60) return `il y a ${m} min`
+  if (m < 1440) return `il y a ${Math.round(m / 60)} h`
+  return `il y a ${Math.round(m / 1440)} j`
 }

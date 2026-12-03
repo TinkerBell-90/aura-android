@@ -20,14 +20,8 @@ object ConfirmSummary {
   /** Destinataire resolu : (numero, nom ou null). */
   fun interface Resolver { fun resolve(to: String): Pair<String, String?>? }
 
-  // controles + marques d'orientation / isolats bidi (U+200E/F, U+202A-E, U+2066-9) : ils falsifient l'ordre de lecture
-  private val BIDI = Regex("[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]")
-
-  fun clean(s: String?, max: Int): String {
-    val t = (s ?: "").replace(BIDI, "").map { if (Character.isISOControl(it)) ' ' else it }.joinToString("")
-      .replace(Regex("\\s+"), " ").trim()
-    return if (t.length > max) t.take(max - 1).trimEnd() + "…" else t
-  }
+  // meme regle que les cartes d'appel (CallCardLogic.clean) : controles, separateurs de ligne, marques bidi, espaces de largeur nulle, FEFF
+  fun clean(s: String?, max: Int): String = CallCardLogic.clean(s, max)
 
   private fun quote(s: String?, max: Int = TEXT_MAX) = "« ${clean(s, max)} »"
 

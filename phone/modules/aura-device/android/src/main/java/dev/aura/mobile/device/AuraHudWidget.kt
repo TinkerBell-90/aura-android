@@ -307,11 +307,6 @@ class AuraHudWidget : AppWidgetProvider() {
       return v
     }
 
-    /** Lignes du grand format (hors d'un hote de widgets, setRemoteAdapter est refuse : aperçu ou capture). */
-    internal fun previewRows(context: Context, nowMs: Long = System.currentTimeMillis()): List<RemoteViews> =
-      HudLogic.rows(HudStore.feed(context), nowMs, ZoneId.systemDefault())
-        .map { row(context, it, HudStore.armed(context), HudStore.pending(context, nowMs), nowMs) }
-
     private fun row(context: Context, r: HudLogic.Row, armed: Pair<String, Long>?, pending: String?, nowMs: Long): RemoteViews {
       if (r.section) {
         return RemoteViews(context.packageName, R.layout.hud_row_section).apply {

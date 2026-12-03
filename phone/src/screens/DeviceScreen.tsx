@@ -8,7 +8,7 @@ import { JournalPanel } from "../JournalPanel"
 import { actionLabel, bridgeLabel } from "../labels"
 import { NativeSettingsPanel } from "../NativeSettingsPanel"
 import { HudSettingsPanel, hudSummary, useHud } from "../HudPanel"
-import { AuraDevice, countUsage, isPaused, useAuraState, useConfirms, useJournal, usePause, type Confirm } from "../native"
+import { AuraDevice, countUsage, isPaused, useAuraState, useConfirms, relTime, useJournal, usePause, type Confirm } from "../native"
 import { PausePanel, pauseText } from "../PausePanel"
 import { ROWS, isGranted } from "../permissions"
 import { PermissionsPanel } from "../PermissionsPanel"
@@ -160,7 +160,7 @@ export default function DeviceScreen({ onOpenOnboarding, onOpenAura }: { onOpenO
         </Section>
 
         <Section title="Journal Aura" glyph="list-outline" open={open.journal} onToggle={() => toggle("journal")}
-          summary={journal.length ? `${journal.length} entrée${journal.length > 1 ? "s" : ""}, la dernière ${relShort(journal[0]?.ts)}` : "Vide"}
+          summary={journal.length ? `${journal.length} entrée${journal.length > 1 ? "s" : ""}, la dernière ${relTime(journal[0]?.ts)}` : "Vide"}
           onLayout={mark("journal")}>
           <JournalPanel entries={journal} />
         </Section>
@@ -180,11 +180,3 @@ export default function DeviceScreen({ onOpenOnboarding, onOpenAura }: { onOpenO
   )
 }
 
-function relShort(ts: number | undefined): string {
-  if (!ts) return "jamais"
-  const m = Math.round((Date.now() - ts) / 60000)
-  if (m < 1) return "à l'instant"
-  if (m < 60) return `il y a ${m} min`
-  if (m < 1440) return `il y a ${Math.round(m / 60)} h`
-  return `il y a ${Math.round(m / 1440)} j`
-}

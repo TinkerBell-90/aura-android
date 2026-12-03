@@ -78,8 +78,6 @@ object PauseLogic {
   /** Actions refusees en pause `apps` : lire l'ecran, piloter une app. */
   val APPS_ACTIONS = setOf("screen_read", "ui_act")
 
-  /** Durees proposees (secondes) ; 0 = jusqu'a la reprise. */
-  val DURATIONS_S = listOf(15 * 60L, 60 * 60L, 0L)
   const val DEFAULT_PAUSE_S = 60 * 60L
 
   fun blocksAction(mode: String, action: String): Boolean = when (mode) {

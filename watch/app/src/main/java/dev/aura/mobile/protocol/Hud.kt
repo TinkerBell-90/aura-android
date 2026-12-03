@@ -2,6 +2,9 @@ package dev.aura.mobile.protocol
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 /**
  * HUD du PC sur la montre (0.3.0, 22/10, PROTOCOL.md §35) : resume publie par le telephone 1.9.0 dans `/aura/status`
@@ -35,7 +38,9 @@ object HudWatch {
     else -> Level.OK
   }
 
-  fun model(status: AuraStatus?, nowS: Long): Model {
+  private val HM = DateTimeFormatter.ofPattern("HH:mm")
+
+  fun model(status: AuraStatus?, nowS: Long, zone: ZoneId = ZoneId.systemDefault()): Model {
     val h = status?.hud
     if (h == null) return Model("HUD indisponible", Level.UNKNOWN, "Ouvre Aura sur le téléphone", "", "–", "HUD",
       "HUD d'Aura indisponible")
@@ -58,7 +63,12 @@ object HudWatch {
       h.graves > 0 -> "⚠$n"
       else -> "$n"
     }
-    val hour = if (old) "HUD" else Regex("\\b\\d{2}:\\d{2}\\b").find(h.rdv)?.value ?: "HUD"
+    // heure du rendez-vous : l'horodatage du telephone d'abord (rdv_ts, debut), le texte seulement en repli (ancien telephone, rdv_ts absent)
+    val hour = when {
+      old -> "HUD"
+      h.rdvTs > 0 -> Instant.ofEpochSecond(h.rdvTs).atZone(zone).format(HM)
+      else -> Regex("\\b\\d{2}:\\d{2}\\b").find(h.rdv)?.value ?: "HUD"
+    }
     return Model(headline, if (old) Level.UNKNOWN else lv, rdv, todo, short, hour, "$headline. $rdv. $todo")
   }
 }

@@ -33,9 +33,6 @@ object LiveLogic {
     return (at - nowMs).coerceAtLeast(0L)
   }
 
-  /** Delai avant que ce tour devienne visible (0 = deja visible). */
-  fun dueIn(foreign: Boolean, startedMs: Long, nowMs: Long): Long = if (!foreign) 0L else (startedMs + LONG_MS - nowMs).coerceAtLeast(0L)
-
   fun title(foreign: Boolean, step: String): String = if (foreign) "Aura sur le PC · $step" else "Aura · $step"
 
   /** Le bouton « Arreter » n'existe que pour une demande partie d'ici. */

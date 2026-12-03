@@ -10,7 +10,6 @@ import org.junit.Test
 class LiveLogicTest {
   @Test fun un_tour_parti_d_ici_est_visible_tout_de_suite() {
     assertTrue(LiveLogic.visible(foreign = false, elapsedMs = 0))
-    assertEquals(0L, LiveLogic.dueIn(false, 1_000L, 1_000L))
   }
 
   @Test fun un_tour_etranger_attend_d_etre_long() {
@@ -18,13 +17,6 @@ class LiveLogicTest {
     assertFalse(LiveLogic.visible(true, LiveLogic.LONG_MS - 1))
     assertTrue(LiveLogic.visible(true, LiveLogic.LONG_MS))      // frontiere : 90 s pile
     assertTrue(LiveLogic.visible(true, 10 * 60_000L))
-  }
-
-  @Test fun delai_avant_apparition() {
-    assertEquals(90_000L, LiveLogic.dueIn(true, 10_000L, 10_000L))
-    assertEquals(30_000L, LiveLogic.dueIn(true, 10_000L, 70_000L))
-    assertEquals(0L, LiveLogic.dueIn(true, 10_000L, 100_000L))   // deja long
-    assertEquals(0L, LiveLogic.dueIn(true, 10_000L, 500_000L))   // jamais negatif
   }
 
   @Test fun arreter_seulement_pour_une_demande_d_ici() {
