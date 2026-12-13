@@ -9,7 +9,6 @@ import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDateTime
-import java.time.LocalTime
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
@@ -135,23 +134,7 @@ object Aura {
     return when (s.optString("voice_mode", "auto")) {
       "voice" -> true
       "text" -> false
-      else -> !inWorkHours(s.optJSONObject("work_hours"), now)
-    }
-  }
-
-  fun inWorkHours(wh: JSONObject?, now: LocalDateTime): Boolean {
-    if (wh == null) return false
-    val days = wh.optJSONArray("days") ?: return false
-    val today = now.dayOfWeek.value
-    val isDay = (0 until days.length()).any { days.optInt(it) == today }
-    if (!isDay) return false
-    return try {
-      val start = LocalTime.parse(wh.optString("start", "08:30"))
-      val end = LocalTime.parse(wh.optString("end", "17:30"))
-      val t = now.toLocalTime()
-      !t.isBefore(start) && t.isBefore(end)
-    } catch (e: Exception) {
-      false
+      else -> !WorkHoursLogic.inWorkHours(s.optJSONObject("work_hours"), now)
     }
   }
 }
